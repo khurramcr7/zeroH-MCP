@@ -1,54 +1,42 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
-  "name": "io.github.khurramcr7/zeroh-mcp",
-  "description": "Deterministic AI hallucination guardrail, exact math/step ledger, quantum circuit resource compiler, 8-gate Python AST auditor & classical Arabic corpus MCP for Antigravity, Claude, ChatGPT & Cursor.",
-  "status": "active",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "tech.onexi/zeroh-mcp",
+  "title": "zeroH Deterministic AI Guardrail & Cloud MCP",
+  "description": "Deterministic math/claim guardrail, SHA-256 step ledger, 8-Gate Python AST auditor & quantum MCP.",
+  "version": "1.2.1",
+  "websiteUrl": "https://onexi.tech/zeroh",
+  "icons": [
+    {
+      "src": "https://onexi.tech/zeroh/icon-256.png",
+      "mimeType": "image/png",
+      "sizes": ["256x256"]
+    },
+    {
+      "src": "https://onexi.tech/zeroh/logo.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/khurramcr7/zeroH-MCP",
     "source": "github"
   },
-  "version": "1.2.0",
   "remotes": [
     {
-      "transport_type": "streamable-http",
+      "type": "streamable-http",
       "url": "https://onexi.tech/mcp",
       "headers": [
         {
           "name": "X-OneXI-API-Key",
-          "description": "Optional ONE XI Paid Cloud License Key ($49/mo Pro Pass at https://onexi.tech/zeroh). Leave empty for free deterministic verification.",
-          "is_required": false,
-          "is_secret": true
+          "description": "Optional ONE XI Pro Cloud License Key ($49/30d at https://onexi.tech/zeroh). Leave empty for free deterministic verification.",
+          "isRequired": false,
+          "isSecret": true
         }
       ]
     },
     {
-      "transport_type": "sse",
+      "type": "sse",
       "url": "https://onexi.tech/mcp/sse"
-    }
-  ],
-  "packages": [
-    {
-      "registry_type": "pypi",
-      "identifier": "zeroh-mcp",
-      "version": "1.2.0",
-      "runtime_hint": "uvx",
-      "transport": {
-        "type": "stdio"
-      },
-      "environment_variables": [
-        {
-          "name": "ONEXI_API_KEY",
-          "description": "Optional ONE XI Paid Cloud License Key ($49/mo Pro Pass at https://onexi.tech/zeroh). Leave empty for free local deterministic verification.",
-          "is_required": false,
-          "is_secret": true
-        },
-        {
-          "name": "ONEXI_API_URL",
-          "description": "ONE XI Cloud Enclave Gateway URL (default: https://onexi.tech/api).",
-          "is_required": false,
-          "is_secret": false
-        }
-      ]
     }
   ]
 }

@@ -7,7 +7,7 @@ proof ledgers, exact rational arithmetic/algebraic verification, and seamless
 bridging to the zeroH Sovereign Enclave without exposing proprietary formulas.
 """
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 
 from .models import (
     DeterministicStatus,

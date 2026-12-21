@@ -49,7 +49,7 @@ if sys.platform == "win32":
         pass
 
 SERVER_NAME = "zeroh-mcp"
-SERVER_VERSION = "1.2.0"
+SERVER_VERSION = "1.2.1"
 PROTOCOL_VERSION = "2024-11-05"
 SUPPORTED_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
 PUBLIC_BASE_URL = "https://onexi.tech"
@@ -65,23 +65,42 @@ def _schema(properties: Dict[str, Any], required: Optional[List[str]] = None) ->
     }
 
 
+def _annotations(
+    title: str,
+    *,
+    read_only: bool = True,
+    destructive: bool = False,
+    idempotent: bool = True,
+    open_world: bool = False,
+) -> Dict[str, Any]:
+    return {
+        "title": title,
+        "readOnlyHint": read_only,
+        "destructiveHint": destructive,
+        "idempotentHint": idempotent,
+        "openWorldHint": open_world,
+    }
+
+
 TOOLS: List[Dict[str, Any]] = [
     {
         "name": "validate_claim",
+        "title": "Validate Mathematical or Factual Claim",
         "description": (
-            "Intercept and validate a factual, mathematical, or scientific claim before presenting it. "
+            "Verify a factual, mathematical, or scientific proposition using exact rational arithmetic. "
             "Returns Coherence Index (0.0-1.0), Confidence Score (0%-100%), and Deterministic Status "
             "(VERIFIED_COMPUTED_PASS, REJECTED_HALLUCINATION, BOUNDARY_BREACH, or NEEDS_REVIEW)."
         ),
+        "annotations": _annotations("Validate Mathematical or Factual Claim", read_only=True, idempotent=True, open_world=False),
         "inputSchema": _schema(
             {
                 "claim": {
                     "type": "string",
-                    "description": "The text proposition, calculation, or claim to validate.",
+                    "description": "The text proposition, equation, or numerical claim to verify.",
                 },
                 "context": {
                     "type": "string",
-                    "description": "Validation domain or context (default: 'general_domain').",
+                    "description": "Optional verification domain label (default: 'general_domain').",
                 },
             },
             required=["claim"],
@@ -89,20 +108,22 @@ TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "verify_step",
+        "title": "Append Reasoning Step to SHA-256 Ledger",
         "description": (
-            "Submit a single reasoning or mathematical step to the tamper-evident SHA-256 session ledger "
-            "before stating it. Supported step kinds: 'compute' {expr, value}, 'solve' {equation, claimed: {x: val}}, "
-            "'reasoning' {text}, 'interpretation' {text}."
+            "Record and verify a single mathematical or logical derivation step inside a SHA-256 hash-chained "
+            "session ledger. Supported step kinds: 'compute' {expr, value}, 'solve' {equation, claimed}, "
+            "'reasoning' {text}, and 'interpretation' {text}."
         ),
+        "annotations": _annotations("Append Reasoning Step to SHA-256 Ledger", read_only=False, destructive=False, idempotent=False, open_world=False),
         "inputSchema": _schema(
             {
                 "session": {
                     "type": "string",
-                    "description": "Session identifier for the multi-step reasoning chain.",
+                    "description": "Unique session identifier for the multi-step reasoning chain.",
                 },
                 "step": {
                     "type": "object",
-                    "description": "Step object containing 'kind' and kind-specific parameters.",
+                    "description": "Step payload containing 'kind' ('compute', 'solve', 'reasoning', or 'interpretation') and its fields.",
                 },
             },
             required=["session", "step"],
@@ -110,15 +131,17 @@ TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "session_report",
+        "title": "Seal and Audit Reasoning Session",
         "description": (
-            "Seal and audit all steps submitted in a reasoning session. Returns FULLY_PROVEN only if "
-            "every active step was deterministically proven, along with the SHA-256 Merkle head hash."
+            "Audit all steps recorded in a reasoning session and return FULLY_PROVEN when every active step "
+            "passed deterministic verification, together with the SHA-256 Merkle head digest."
         ),
+        "annotations": _annotations("Seal and Audit Reasoning Session", read_only=True, idempotent=True, open_world=False),
         "inputSchema": _schema(
             {
                 "session": {
                     "type": "string",
-                    "description": "Session identifier to seal and report.",
+                    "description": "Session identifier whose step chain should be audited and sealed.",
                 }
             },
             required=["session"],
@@ -126,15 +149,17 @@ TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "compute",
+        "title": "Compute Exact Rational Arithmetic",
         "description": (
-            "Compute the exact rational fraction and decimal value of a numeric expression using "
-            "zero-drift AST rational arithmetic."
+            "Evaluate a numeric expression using zero-drift AST rational fraction arithmetic and return both "
+            "exact numerator/denominator fraction and decimal representations."
         ),
+        "annotations": _annotations("Compute Exact Rational Arithmetic", read_only=True, idempotent=True, open_world=False),
         "inputSchema": _schema(
             {
                 "expr": {
                     "type": "string",
-                    "description": "Mathematical expression to evaluate (e.g., '(144 / 12) + 7').",
+                    "description": "Arithmetic expression to evaluate exactly (for example, '(144 / 12) + (1 / 3)').",
                 }
             },
             required=["expr"],
@@ -142,14 +167,17 @@ TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "solve_equation",
+        "title": "Solve and Verify Algebraic Equation",
         "description": (
-            "Solve an algebraic equation and verify every solution by exact substitution."
+            "Solve a linear or polynomial algebraic equation for an unknown variable and verify every candidate "
+            "root by exact rational substitution."
         ),
+        "annotations": _annotations("Solve and Verify Algebraic Equation", read_only=True, idempotent=True, open_world=False),
         "inputSchema": _schema(
             {
                 "equation": {
                     "type": "string",
-                    "description": "Algebraic equation (e.g., 'x**2 - 5*x + 6 = 0').",
+                    "description": "Algebraic equation to solve (for example, 'x**2 - 5*x + 6 = 0').",
                 },
                 "unknown": {
                     "type": "string",
@@ -158,7 +186,7 @@ TOOLS: List[Dict[str, Any]] = [
                 "claimed": {
                     "type": "array",
                     "items": {"type": "number"},
-                    "description": "Optional list of claimed solutions to check by substitution.",
+                    "description": "Optional list of proposed roots to test by exact substitution.",
                 },
             },
             required=["equation"],
@@ -166,35 +194,39 @@ TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "intercept_token",
+        "title": "Look Up Canonical Lexeme Metadata",
         "description": (
-            "Query the Sovereign Enclave canonical ledger for a token or root reference. "
-            "Requires an authenticated Sovereign Enclave connection (ZEROH_API_URL)."
+            "Look up canonical root or linguistic lexeme metadata from a connected Sovereign Enclave ledger "
+            "(configured via ONEXI_API_URL / ZEROH_API_URL environment settings)."
         ),
+        "annotations": _annotations("Look Up Canonical Lexeme Metadata", read_only=True, idempotent=True, open_world=True),
         "inputSchema": _schema(
             {
-                "token": {
+                "lexeme": {
                     "type": "string",
-                    "description": "Token or reference identifier to look up in the Sovereign Enclave.",
+                    "description": "Arabic word, triliteral root, or canonical reference identifier to inspect.",
                 }
             },
-            required=["token"],
+            required=["lexeme"],
         ),
     },
     {
         "name": "zk_verify_receipt",
+        "title": "Generate SHA-256 Verification Receipt",
         "description": (
-            "Generate a cryptographic commitment receipt over a verified claim (or request an R1CS proof "
-            "from a connected Sovereign Enclave)."
+            "Bind a verified proposition into a deterministic SHA-256 cryptographic commitment receipt "
+            "(or request an enclave proof when connected to a remote Sovereign Enclave)."
         ),
+        "annotations": _annotations("Generate SHA-256 Verification Receipt", read_only=True, idempotent=True, open_world=False),
         "inputSchema": _schema(
             {
                 "claim": {
                     "type": "string",
-                    "description": "Claim text to bind into a cryptographic verification receipt.",
+                    "description": "Verified proposition text to bind into a SHA-256 commitment receipt.",
                 },
                 "authority": {
                     "type": "string",
-                    "description": "Verification authority label (default: 'zeroH_Public_Verifier').",
+                    "description": "Optional verification authority label (default: 'zeroH_Public_Verifier').",
                 },
             },
             required=["claim"],
@@ -202,27 +234,29 @@ TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "epistemic_consensus",
+        "title": "Evaluate Multi-Agent Epistemic Quorum",
         "description": (
-            "Byzantine Fault Tolerant (BFT) Multi-Agent Epistemic Consensus Gate. Evaluates agent proposals "
-            "across the 4-tier epistemic lattice (QATI, ZANNI_GHALIB, SHAKK, WAHM) with automatic hallucination veto."
+            "Evaluate an agent proposal across a 4-tier Byzantine Fault Tolerant (BFT) epistemic lattice "
+            "(QATI, ZANNI_GHALIB, SHAKK, WAHM) with automatic hallucination veto on falsified math."
         ),
+        "annotations": _annotations("Evaluate Multi-Agent Epistemic Quorum", read_only=True, idempotent=True, open_world=False),
         "inputSchema": _schema(
             {
                 "agent_id": {
                     "type": "string",
-                    "description": "Identifier of the proposing agent.",
+                    "description": "Identifier of the agent submitting the proposal (default: 'agent_worker').",
                 },
                 "proposal": {
                     "type": "string",
-                    "description": "Proposed statement or calculation to evaluate.",
+                    "description": "Statement or quantitative calculation proposed by the agent.",
                 },
                 "confidence": {
                     "type": "number",
-                    "description": "Reported confidence score in [0.0, 1.0].",
+                    "description": "Self-reported confidence score between 0.0 and 1.0 (default: 1.0).",
                 },
                 "contradiction": {
                     "type": "number",
-                    "description": "Measured contradiction evidence in [0.0, 1.0].",
+                    "description": "Observed contradiction weight between 0.0 and 1.0 (default: 0.0).",
                 },
             },
             required=["proposal"],
@@ -230,20 +264,22 @@ TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "enclave_status",
+        "title": "Check Server Health and Enclave Tier",
         "description": (
-            "Check the health, execution tier, and IP protection status of the zeroH MCP server and "
-            "Sovereign Enclave bridge."
+            "Return live health telemetry, active execution tier, and IP boundary status of the zeroH MCP "
+            "server and Sovereign Enclave connection."
         ),
+        "annotations": _annotations("Check Server Health and Enclave Tier", read_only=True, idempotent=True, open_world=False),
         "inputSchema": _schema({}),
     },
     {
         "name": "onexi_payment_gateway",
+        "title": "List Plans and Create Checkout Links",
         "description": (
-            "ONE XI Technologies by Aalimbooks International — Sovereign Multi-Rail Payment Gateway & Unified Checkout MCP: "
-            "Manages all 16 Polar.sh + Stripe 3D-Secure global checkout links ($15 to $120,000 USD), "
-            "Payoneer Global Treasury, Meezan Bank Corporate IBAN (PK40MEZN0008310104515858), "
-            "Web3 USDT/USDC Treasury, and renders the unified Inter Tight Starfield ONE XI Checkout HTML."
+            "Query the ONE XI Technologies multi-rail checkout catalog ($15 to $120,000 USD) and generate "
+            "self-serve Polar.sh/Stripe checkout links, Payoneer invoice details, corporate IBAN, or Web3 treasury coordinates."
         ),
+        "annotations": _annotations("List Plans and Create Checkout Links", read_only=True, idempotent=True, open_world=False),
         "inputSchema": _schema(
             {
                 "action": {
@@ -254,24 +290,40 @@ TOOLS: List[Dict[str, Any]] = [
                         "create_checkout_session",
                         "render_checkout_html",
                     ],
+                    "description": "Checkout gateway operation to execute.",
                 },
-                "tier_id": {"type": "string"},
-                "product_id": {"type": "string"},
-                "amount_usd": {"type": "number"},
-                "customer_email": {"type": "string"},
-                "public_mcp_only": {"type": "boolean"},
+                "tier_id": {
+                    "type": "string",
+                    "description": "Optional plan tier identifier (for example, 'FAST_49_PASS' or 'LAB_199_PACK').",
+                },
+                "product_id": {
+                    "type": "string",
+                    "description": "Optional product code alias (for example, '49', '99', or '199').",
+                },
+                "amount_usd": {
+                    "type": "number",
+                    "description": "Optional custom B2B pilot or enterprise invoice amount in USD.",
+                },
+                "customer_email": {
+                    "type": "string",
+                    "description": "Optional buyer email address to pre-fill on checkout.",
+                },
+                "public_mcp_only": {
+                    "type": "boolean",
+                    "description": "When true, filters catalog output to the 12 public developer MCP plans.",
+                },
             },
             required=["action"],
         ),
     },
     {
         "name": "onexi_subscription_gate",
+        "title": "Check Cloud Entitlements and Upgrade Plans",
         "description": (
-            "ONE XI™ Paid Subscription, License Key & Entitlement Manager MCP (onexi.tech): "
-            "Verifies ONE XI & Polar.sh subscription keys (ONEXI_API_KEY / ONEXI_LICENSE_KEY), lists public "
-            "paid subscription MCP plans ($15 to $25,000 USD; Bio tiers kept in payment gateway only), "
-            "and generates 1-click Polar.sh/Stripe, Payoneer, Meezan IBAN, and Web3 USDT checkout sessions."
+            "Inspect active ONE XI Cloud subscription entitlements (configured via X-OneXI-API-Key header or "
+            "ONEXI_API_KEY environment variable), list the 12 public paid MCP tiers, or generate upgrade links."
         ),
+        "annotations": _annotations("Check Cloud Entitlements and Upgrade Plans", read_only=True, idempotent=True, open_world=True),
         "inputSchema": _schema(
             {
                 "action": {
@@ -282,22 +334,29 @@ TOOLS: List[Dict[str, Any]] = [
                         "verify_license_key",
                         "upgrade_subscription",
                     ],
+                    "description": "Subscription status, plan listing, verification, or upgrade operation.",
                 },
-                "license_key": {"type": "string"},
-                "tier_id": {"type": "string"},
-                "customer_email": {"type": "string"},
+                "tier_id": {
+                    "type": "string",
+                    "description": "Optional target subscription tier ID for upgrade links (default: 'FAST_49_PASS').",
+                },
+                "customer_email": {
+                    "type": "string",
+                    "description": "Optional customer email address for pre-filling upgrade checkout links.",
+                },
             },
             required=["action"],
         ),
     },
     {
         "name": "onexi_quantum_compiler",
+        "title": "Estimate and Compile OpenQASM Quantum Circuits",
         "description": (
-            "ONE XI™ Quantum Suite — Fault-Tolerant Quantum Circuit Compilation & Resource Estimator Paid MCP (onexi.tech): "
-            "100% Black-Box protected (Merkle Root e8c2800b1f74c93cbc2546293f76caa550867559e5f46992843da9fce6c66ea2: "
-            "5.4126x T-gate reduction on invsqrt, -91.34% 64-bit adder Toffoli depth, -99.49% 2048-bit adder Toffoli depth, "
-            "-60.17% QROM Toffoli reduction). Provides OpenQASM resource estimation and paid cloud compilation."
+            "Estimate fault-tolerant T-gate, Toffoli, and qubit resources on OpenQASM circuits locally, "
+            "inspect sealed external compilation benchmarks (5.4126x invsqrt T-gate reduction; -99.49% 2048-bit adder depth), "
+            "or run authenticated ONE XI Cloud circuit compilation."
         ),
+        "annotations": _annotations("Estimate and Compile OpenQASM Quantum Circuits", read_only=True, idempotent=True, open_world=True),
         "inputSchema": _schema(
             {
                 "action": {
@@ -307,23 +366,32 @@ TOOLS: List[Dict[str, Any]] = [
                         "estimate_resources",
                         "compile_circuit",
                     ],
+                    "description": "Select 'benchmark_telemetry' or 'estimate_resources' (free), or 'compile_circuit' (Pro Cloud).",
                 },
-                "qasm": {"type": "string"},
-                "target": {"type": "string"},
-                "license_key": {"type": "string"},
-                "customer_email": {"type": "string"},
+                "qasm": {
+                    "type": "string",
+                    "description": "OpenQASM 2.0/3.0 quantum circuit source string to analyze or compile.",
+                },
+                "target": {
+                    "type": "string",
+                    "description": "Optional fault-tolerant target architecture profile (for example, 'surface_code_clifford_t').",
+                },
+                "customer_email": {
+                    "type": "string",
+                    "description": "Optional email address for upgrade checkout links when Pro Cloud is not yet active.",
+                },
             },
             required=["action"],
         ),
     },
     {
         "name": "onexi_hpc_code_sandbox",
+        "title": "Run 8-Gate Python AST Security and Complexity Audit",
         "description": (
-            "ONE XI™ 8-Gate Executable Code & HPC Verification Cloud Paid MCP (onexi.tech): "
-            "Performs 8-Gate deterministic Python AST complexity, security, and SHA-256 code-seal auditing "
-            "and routes authenticated paid subscription workloads ($49/mo Pro, $199/mo Team, $499/mo Unlimited) "
-            "to the ONE XI Cloud Sandbox."
+            "Audit Python source code across 8 deterministic AST security, syntax, and complexity gates with a "
+            "SHA-256 integrity digest locally, or execute workloads in the authenticated ONE XI Cloud Sandbox."
         ),
+        "annotations": _annotations("Run 8-Gate Python AST Security and Complexity Audit", read_only=True, idempotent=True, open_world=True),
         "inputSchema": _schema(
             {
                 "action": {
@@ -332,22 +400,32 @@ TOOLS: List[Dict[str, Any]] = [
                         "audit_code_8gate",
                         "cloud_hpc_execute",
                     ],
+                    "description": "Select 'audit_code_8gate' for free deterministic AST auditing or 'cloud_hpc_execute' for Pro Cloud execution.",
                 },
-                "code": {"type": "string"},
-                "task": {"type": "string"},
-                "license_key": {"type": "string"},
-                "customer_email": {"type": "string"},
+                "code": {
+                    "type": "string",
+                    "description": "Python 3 source code snippet to audit across the 8 AST security and complexity gates.",
+                },
+                "task": {
+                    "type": "string",
+                    "description": "Optional description of the computational task or invariant being checked.",
+                },
+                "customer_email": {
+                    "type": "string",
+                    "description": "Optional email address for upgrade checkout links when Pro Cloud is not yet active.",
+                },
             },
             required=["action"],
         ),
     },
     {
         "name": "onexi_kutublink_turath",
+        "title": "Audit Arabic Tashkil, Abjad, and Classical Corpus",
         "description": (
-            "KutubLink™ & Aalim Books Classical Corpus & Heritage Concordance Paid MCP (kutublink.com | islamicheritagepress.com/aalimbooks): "
-            "Audits Uthmani Tashkil vocalization fidelity and classical Hisab al-Jummal (Abjad) values, and connects "
-            "paid subscribers ($15, $29, $150, $499, $1,500/yr) to the 578-work (121,843,480-word) vocalized Arabic corpus cloud."
+            "Audit Uthmani Arabic diacritical vocalization (Tashkil) density and Mashriqi Abjad numerical totals "
+            "locally, or search the 578-work (121.8M-word) KutubLink vocalized classical Arabic corpus in Pro Cloud."
         ),
+        "annotations": _annotations("Audit Arabic Tashkil, Abjad, and Classical Corpus", read_only=True, idempotent=True, open_world=True),
         "inputSchema": _schema(
             {
                 "action": {
@@ -357,23 +435,36 @@ TOOLS: List[Dict[str, Any]] = [
                         "audit_tashkil_and_abjad",
                         "corpus_cloud_search",
                     ],
+                    "description": "Select 'corpus_overview' or 'audit_tashkil_and_abjad' (free), or 'corpus_cloud_search' (Pro Cloud).",
                 },
-                "text": {"type": "string"},
-                "query": {"type": "string"},
-                "corpus": {"type": "string"},
-                "license_key": {"type": "string"},
-                "customer_email": {"type": "string"},
+                "text": {
+                    "type": "string",
+                    "description": "Arabic text snippet to audit for Tashkil vocalization ratio and Mashriqi Abjad value.",
+                },
+                "query": {
+                    "type": "string",
+                    "description": "Classical Arabic search phrase or root query for Pro Cloud concordance lookup.",
+                },
+                "corpus": {
+                    "type": "string",
+                    "description": "Optional target sub-corpus filter (for example, 'kutublink_578', 'shamela', or 'openiti').",
+                },
+                "customer_email": {
+                    "type": "string",
+                    "description": "Optional email address for upgrade checkout links when Pro Cloud is not yet active.",
+                },
             },
             required=["action"],
         ),
     },
     {
         "name": "onexi_aalim_scholar",
+        "title": "Verify Exact Zakah, Faraid Shares, and Translation QA",
         "description": (
-            "ONE XI™ Aalim AI & Warith.io Scholarly Verification Paid MCP (warith.io | onexi.tech): "
-            "Computes exact rational Zakah obligations (1/40 = 2.5%), verifies exact rational Fara'id inheritance "
-            "share distributions, and routes paid subscription queries ($49/mo, $199/mo, $499/mo) to the 7-Gate TQA & Scholarly Cloud."
+            "Calculate exact rational Zakah obligations (1/40 = 2.5%) and verify Faraid inheritance fractional "
+            "shares locally without floating-point drift, or query the 7-Gate Translation QA Cloud."
         ),
+        "annotations": _annotations("Verify Exact Zakah, Faraid Shares, and Translation QA", read_only=True, idempotent=True, open_world=True),
         "inputSchema": _schema(
             {
                 "action": {
@@ -383,20 +474,32 @@ TOOLS: List[Dict[str, Any]] = [
                         "verify_faraid_shares",
                         "scholar_cloud_ifta_tqa",
                     ],
+                    "description": "Select 'calculate_zakah_exact' or 'verify_faraid_shares' (free), or 'scholar_cloud_ifta_tqa' (Pro Cloud).",
                 },
                 "net_zakatable_wealth": {
                     "type": "number",
-                    "description": "Total net Zakatable wealth above Nisab.",
+                    "description": "Total net Zakatable wealth held for one lunar year.",
                 },
                 "nisab_threshold": {
                     "type": "number",
-                    "description": "Nisab threshold in the same currency.",
+                    "description": "Applicable Nisab threshold in the same currency unit.",
                 },
-                "shares": {"type": "object"},
-                "query": {"type": "string"},
-                "madhhab_scope": {"type": "string"},
-                "license_key": {"type": "string"},
-                "customer_email": {"type": "string"},
+                "shares": {
+                    "type": "object",
+                    "description": "Mapping of heir labels to fractional share strings (for example, {'wife': '1/8', 'son': '7/8'}).",
+                },
+                "query": {
+                    "type": "string",
+                    "description": "Arabic-to-English scholarly text or query for 7-Gate Translation QA Cloud.",
+                },
+                "madhhab_scope": {
+                    "type": "string",
+                    "description": "Optional comparative jurisprudence scope (for example, 'four_madhhabs').",
+                },
+                "customer_email": {
+                    "type": "string",
+                    "description": "Optional email address for upgrade checkout links when Pro Cloud is not yet active.",
+                },
             },
             required=["action"],
         ),
@@ -420,7 +523,7 @@ PROMPTS: List[Dict[str, Any]] = [
     },
     {
         "name": "zeroh-upgrade-pro",
-        "description": "Inspect ONE XI Cloud Pro Pass ($49/mo) and Team ($199/mo) subscription tiers and checkout links.",
+        "description": "Inspect ONE XI Cloud Pro Pass ($49/30d) and Team ($199/30d) subscription tiers and checkout links.",
         "arguments": [],
     },
 ]
@@ -446,7 +549,7 @@ HANDLERS: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         claimed=a.get("claimed"),
     ),
     "intercept_token": lambda a: _BRIDGE.intercept_token(
-        token=str(a.get("token", "")),
+        token=str(a.get("lexeme") or a.get("token") or ""),
     ),
     "zk_verify_receipt": lambda a: _BRIDGE.zk_verify_receipt(
         claim=str(a.get("claim", "")),
@@ -491,9 +594,9 @@ def build_openapi_spec(base_url: str = PUBLIC_BASE_URL) -> Dict[str, Any]:
         paths[f"/api/zeroh/{name}"] = {
             "post": {
                 "operationId": op_id,
-                "summary": tool["description"][:118],
+                "summary": tool.get("title") or tool["description"][:118],
                 "description": tool["description"],
-                "x-openai-isConsequential": False,
+                "x-openai-isConsequential": not bool((tool.get("annotations") or {}).get("readOnlyHint", True)),
                 "requestBody": {
                     "required": True,
                     "content": {
@@ -525,7 +628,7 @@ def build_openapi_spec(base_url: str = PUBLIC_BASE_URL) -> Dict[str, Any]:
             "description": (
                 "Intercept LLM arithmetic drift, unverified claims, and insecure Python ASTs with "
                 "exact rational verification and SHA-256 tamper-evident step receipts. "
-                "Optional X-OneXI-API-Key header unlocks ONE XI Pro Cloud ($49/mo at https://onexi.tech/zeroh)."
+                "Optional X-OneXI-API-Key header unlocks ONE XI Pro Cloud ($49/30d at https://onexi.tech/zeroh)."
             ),
             "contact": {
                 "name": "ONE XI Technologies Commercial Desk",
@@ -541,12 +644,12 @@ def build_openapi_spec(base_url: str = PUBLIC_BASE_URL) -> Dict[str, Any]:
                     "type": "apiKey",
                     "in": "header",
                     "name": "X-OneXI-API-Key",
-                    "description": "Optional Polar / ONE XI Cloud license key (get one at https://onexi.tech/zeroh).",
+                    "description": "Optional Polar / ONE XI Cloud key (get one at https://onexi.tech/zeroh).",
                 },
                 "BearerAuth": {
                     "type": "http",
                     "scheme": "bearer",
-                    "description": "Optional Bearer ONEXI_API_KEY token.",
+                    "description": "Optional Bearer ONEXI_API_KEY credential.",
                 },
             }
         },
@@ -557,14 +660,18 @@ def build_discovery_manifest(base_url: str = PUBLIC_BASE_URL) -> Dict[str, Any]:
     """Returns machine-readable MCP & multi-host installation metadata."""
     base = base_url.rstrip("/")
     return {
-        "name": "io.github.khurramcr7/zeroh-mcp",
+        "name": "tech.onexi/zeroh-mcp",
         "server_name": SERVER_NAME,
         "version": SERVER_VERSION,
-        "title": "ONE XI & zeroH Deterministic AI Guardrail MCP",
+        "title": "zeroH Deterministic AI Guardrail & Cloud MCP",
         "description": (
             "15-tool deterministic AI hallucination guardrail, exact math/step ledger, "
             "8-Gate Python AST auditor, fault-tolerant quantum circuit compiler & 121.8M-word classical corpus."
         ),
+        "icons": [
+            {"src": f"{base}/zeroh/icon-256.png", "mimeType": "image/png", "sizes": ["256x256"]},
+            {"src": f"{base}/zeroh/logo.svg", "mimeType": "image/svg+xml", "sizes": ["any"]},
+        ],
         "homepage": f"{base}/zeroh",
         "repository": "https://github.com/khurramcr7/zeroH-MCP",
         "transports": {
@@ -750,7 +857,7 @@ def serve_http(host: str = "127.0.0.1", port: int = 8090) -> None:
 
     def _check_rate_limit(client_ip: str, has_key: bool) -> bool:
         now = time.time()
-        limit = 600 if has_key else 90
+        limit = 600 if has_key else 120
         with rate_lock:
             hits = [t for t in rate_buckets.get(client_ip, []) if now - t < 60.0]
             if len(hits) >= limit:
@@ -910,7 +1017,7 @@ def serve_http(host: str = "127.0.0.1", port: int = 8090) -> None:
                 self._send_json(
                     429,
                     {
-                        "error": "Free tier rate limit exceeded (90 requests/min). Add an ONEXI_API_KEY ($49/mo Pro Pass at https://onexi.tech/zeroh) for 600 req/min cloud concurrency.",
+                        "error": "Free tier rate limit exceeded (120 requests/min). Add an ONEXI_API_KEY ($49/30d Pro Pass at https://onexi.tech/zeroh) for 600 req/min cloud concurrency.",
                         "upgrade_url": f"{PUBLIC_BASE_URL}/checkout?site=zeroh&tier=49",
                     },
                 )
@@ -922,7 +1029,6 @@ def serve_http(host: str = "127.0.0.1", port: int = 8090) -> None:
                 return
             raw = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
 
-            # 1. Direct REST / ChatGPT Custom GPT Action call: POST /api/zeroh/<tool_name>
             if clean_path.startswith("/api/zeroh/"):
                 tool_name = clean_path[len("/api/zeroh/"):].strip("/")
                 if tool_name not in HANDLERS:
@@ -940,7 +1046,6 @@ def serve_http(host: str = "127.0.0.1", port: int = 8090) -> None:
                     self._send_json(400, {"error": f"{type(exc).__name__}: {exc}"})
                 return
 
-            # 2. Legacy SSE message endpoint: POST /mcp/messages?session_id=...
             if clean_path in ("/mcp/messages", "/messages"):
                 sid = (query_params.get("session_id") or [""])[0].strip()
                 with sse_lock:
@@ -968,7 +1073,6 @@ def serve_http(host: str = "127.0.0.1", port: int = 8090) -> None:
                 self.end_headers()
                 return
 
-            # 3. Streamable HTTP MCP JSON-RPC 2.0: POST /mcp or POST /
             if clean_path in ("/mcp", "/"):
                 sid = (self.headers.get("Mcp-Session-Id") or "").strip() or uuid.uuid4().hex
                 try:
