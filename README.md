@@ -1,7 +1,7 @@
 # ONE XI™ & zeroH MCP — Deterministic AI Verification, Quantum Compiler & Corpus Suite (`zeroh-mcp` v1.2.1)
 
 [![Protocol: MCP 2025-03-26 & 2024-11-05](https://img.shields.io/badge/MCP-Streamable_HTTP_%7C_SSE_%7C_Stdio-blue.svg)](https://onexi.tech/mcp)
-[![mcptry verified](https://mcptry.com/badge/tech.onexi/zeroh-mcp.svg)](https://mcptry.com/servers/tech.onexi/zeroh-mcp)
+[![mcptry](https://mcptry.com/badge/tech.onexi/zeroh-mcp)](https://mcptry.com/servers/tech.onexi/zeroh-mcp)
 [![ChatGPT Actions: OpenAPI 3.1](https://img.shields.io/badge/ChatGPT_Actions-OpenAPI_3.1_Live-10a37f.svg)](https://onexi.tech/zeroh/openapi.json)
 [![Antigravity Plugin: v1.2.0](https://img.shields.io/badge/Antigravity_IDE-Native_Plugin_ZIP-34d399.svg)](https://onexi.tech/zeroh/onexi-zeroh-mcp-antigravity-plugin.zip)
 [![khurramcr7/zeroH-MCP MCP server](https://glama.ai/mcp/servers/khurramcr7/zeroH-MCP/badges/score.svg)](https://glama.ai/mcp/servers/khurramcr7/zeroH-MCP)
