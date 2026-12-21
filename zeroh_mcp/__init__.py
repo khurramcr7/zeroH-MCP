@@ -15,11 +15,6 @@ from .models import (
     ValidationReceipt,
 )
 from .client import ZeroHClient
-from .guardrail import (
-    ZeroHGuardrail,
-    ZeroHHallucinationError,
-    zeroh_guardrail,
-)
 from .server import handle_mcp_request, serve_stdio, serve_http
 
 __all__ = [
@@ -28,9 +23,6 @@ __all__ = [
     "EpistemicTier",
     "ValidationReceipt",
     "ZeroHClient",
-    "ZeroHGuardrail",
-    "ZeroHHallucinationError",
-    "zeroh_guardrail",
     "handle_mcp_request",
     "serve_stdio",
     "serve_http",

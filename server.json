@@ -1,35 +1,52 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
   "name": "io.github.khurramcr7/zeroh-mcp",
-  "description": "Deterministic AI Hallucination Guardrail (delta = 0.0), Exact Rational Math Verifier, SHA-256 Step Ledger & ONE XI Enterprise Cloud MCP Suite.",
+  "description": "Deterministic AI hallucination guardrail, exact math/step ledger, quantum circuit resource compiler, 8-gate Python AST auditor & classical Arabic corpus MCP for Antigravity, Claude, ChatGPT & Cursor.",
   "status": "active",
   "repository": {
     "url": "https://github.com/khurramcr7/zeroH-MCP",
     "source": "github"
   },
   "version": "1.2.0",
-  "websiteUrl": "https://onexi.tech/zeroh",
+  "remotes": [
+    {
+      "transport_type": "streamable-http",
+      "url": "https://onexi.tech/mcp",
+      "headers": [
+        {
+          "name": "X-OneXI-API-Key",
+          "description": "Optional ONE XI Paid Cloud License Key ($49/mo Pro Pass at https://onexi.tech/zeroh). Leave empty for free deterministic verification.",
+          "is_required": false,
+          "is_secret": true
+        }
+      ]
+    },
+    {
+      "transport_type": "sse",
+      "url": "https://onexi.tech/mcp/sse"
+    }
+  ],
   "packages": [
     {
-      "registryType": "pypi",
+      "registry_type": "pypi",
       "identifier": "zeroh-mcp",
       "version": "1.2.0",
-      "runtimeHint": "uvx",
+      "runtime_hint": "uvx",
       "transport": {
         "type": "stdio"
       },
-      "environmentVariables": [
-        {
-          "name": "ONEXI_API_URL",
-          "description": "ONE XI Sovereign Cloud Enclave URL (default: https://onexi.tech/api)",
-          "isRequired": false,
-          "default": "https://onexi.tech/api"
-        },
+      "environment_variables": [
         {
           "name": "ONEXI_API_KEY",
-          "description": "Optional ONE XI Paid Subscription Key ($49/mo Pro, $199/mo Team, $499/mo Unlimited) for Cloud Enclave tools. Leave empty for Free Open-Boundary Guardrail mode.",
-          "isRequired": false,
-          "isSecret": true
+          "description": "Optional ONE XI Paid Cloud License Key ($49/mo Pro Pass at https://onexi.tech/zeroh). Leave empty for free local deterministic verification.",
+          "is_required": false,
+          "is_secret": true
+        },
+        {
+          "name": "ONEXI_API_URL",
+          "description": "ONE XI Cloud Enclave Gateway URL (default: https://onexi.tech/api).",
+          "is_required": false,
+          "is_secret": false
         }
       ]
     }
