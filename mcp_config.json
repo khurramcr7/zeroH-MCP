@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "onexi-zeroh-mcp": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/khurramcr7/zeroH-MCP.git",
+        "zeroh-mcp"
+      ],
+      "env": {
+        "PYTHONIOENCODING": "utf-8",
+        "ONEXI_API_URL": "https://onexi.tech/api",
+        "ONEXI_API_KEY": ""
+      }
+    }
+  }
+}
